@@ -8,26 +8,28 @@
 
 ## Start playing
 
+This guide assumes the game is installed on an ESP32-S3 with a display. For a first installation, follow [Install the campaign](inside-the-vault.md#install-the-campaign). To try a game on a computer instead, see [Crystal Run](tutorial.md#on-a-computer).
+
 If the game is already running, turn on your controller. When asked, move a stick and release all controls. On the title screen press **A** to continue the latest checkpoint or begin if none exists. Press **X** for a fresh expedition. Starting over leaves your saved run intact until you save again.
 
 ![The Sunless Vault title screen with an A button prompt to begin](images/start.png)
 
 ### Launch after a power cycle
 
-The installed game does not start automatically. At the board’s MicroPython prompt, choose the launcher for your installation.
+After a reset, open the board’s MicroPython prompt (`>>>`) over USB. Use the location of `s3pad.py` to choose your launcher.
 
-**T-Embed or T-Display-S3 with the private Xbox driver**
-
-```python
-from s3raycast_demo import tdplay
-tdplay.main()
-```
-
-**Guition or a board with the current system Xbox driver**
+**Standard installation on any supported board** — `s3pad.py` is in the device root.
 
 ```python
 from s3raycast_demo import vault
 vault.main()
+```
+
+**Separate driver for this game** — you installed both `tdplay.py` and `s3pad.py` inside `s3raycast_demo/`.
+
+```python
+from s3raycast_demo import tdplay
+tdplay.main()
 ```
 
 If the package is missing, follow the [installation instructions](inside-the-vault.md#install-the-campaign). For first pairing or a controller that was last used elsewhere, see [switching devices](#switching-devices).

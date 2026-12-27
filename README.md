@@ -1,24 +1,22 @@
 # s3raycast
 
-Draw a first-person world from a grid of bytes. **s3raycast** is a MicroPython C module that renders walls, floors, ceilings and camera-facing sprites into RGB565 pixels. Write your movement, game rules and interface in Python. Use a memory buffer on a computer or draw straight into a compatible s3lcd display.
-
-| Start here | What you’ll do |
-|---|---|
-| [Your first s3raycast game](docs/tutorial.md) | Build Crystal Run from an empty file. Collect a crystal, avoid walls and reach the gate. |
-| [Inside The Sunless Vault](docs/inside-the-vault.md) | Install the example, trace a frame and change combat, artwork or world generation. |
-| [The Sunless Vault player guide](docs/sunless-vault.md) | Pair an Xbox controller, finish Mira’s quests, counter attacks and save your expedition. |
-
-[Offline handbook](docs/handbook.html) · [Camera API](#standalone-rgb565-output) · [Display output](#optional-s3lcd-output) · [Build](#build) · [Benchmarks](docs/benchmarks.md)
-
-![Three dungeon floors rendered by s3raycast](docs/caverns.png)
+**s3raycast** turns a grid map, textures and a camera position into a first-person view. The C module draws the pixels. Your MicroPython code controls movement, collisions and game rules.
 
 ## Choose a setup
 
-| Goal | What you need |
-|---|---|
-| Try Crystal Run in a terminal | [Build the Unix port](docs/tutorial.md#on-a-computer) with s3raycast. No display driver or controller is required. |
-| Render on an ESP32-S3 display | Build MicroPython with s3raycast and s3lcd together, then install the matching display profile. Stock s3lcd firmware omits s3raycast. |
-| Play The Sunless Vault | Add s3pad, a compatible Xbox BLE controller and the [campaign files](docs/inside-the-vault.md#install-the-campaign). |
+| I want to… | Start here | What I’ll see |
+|---|---|---|
+| Try the renderer on a computer | [Build Unix MicroPython and run Crystal Run](docs/tutorial.md#on-a-computer) | A text view in the terminal. Type a command and press Enter. |
+| Try it on an ESP32-S3 | [Build the display firmware](#build), then [run Crystal Run](docs/tutorial.md#on-an-esp32-s3) | A color view on the LCD. Type commands over USB. |
+| Play The Sunless Vault | [Install the campaign](docs/inside-the-vault.md#install-the-campaign) or [start playing](docs/sunless-vault.md#start-playing) | A real-time dungeon game on the ESP32-S3 with an Xbox BLE controller. |
+
+**Does the Unix build include s3lcd?** No. It includes `s3raycast`, which draws into a block of memory called a framebuffer. Crystal Run converts those pixels to text. The Unix build has no graphical window. The image below shows the campaign’s color graphics.
+
+On the ESP32-S3, `s3lcd` drives the physical panel. Build both C modules into the same firmware. The standard s3lcd firmware omits `s3raycast`.
+
+![Three dungeon floors rendered by s3raycast](docs/caverns.png)
+
+[Camera API](#standalone-rgb565-output) · [Display output](#optional-s3lcd-output) · [How the campaign works](docs/inside-the-vault.md) · [Benchmarks](docs/benchmarks.md) · [Offline handbook](docs/handbook.html)
 
 ## How the camera works
 
@@ -26,7 +24,7 @@ A map is a rectangle of cells. A zero is open space and a positive byte selects 
 
 The camera uses forward depth to project wall height. That keeps a flat wall straight across the screen. It also uses those depths to hide objects behind walls. Your game chooses where objects are, which ones are solid and what happens when you reach them.
 
-The Python examples below build on the same camera. To get an interpreter with the module installed, see [build](#build) or start with the [guided tutorial](docs/tutorial.md).
+The Python examples below build on the same camera. Choose your [setup](#choose-a-setup) before running the examples.
 
 ## Standalone RGB565 output
 
@@ -121,15 +119,26 @@ Run `mpremote connect /dev/ttyUSB0 run examples/guition.py` on a Guition ESP32-4
 
 ## Build
 
-Use sibling checkouts of [MicroPython v1.29.0](https://github.com/micropython/micropython/tree/v1.29.0) and, for direct display output, [s3lcd v0.11.0](https://github.com/russhughes/s3lcd/tree/v0.11.0). The controller examples also use [s3pad v0.2.0](https://github.com/russhughes/s3pad/tree/v0.2.0). These dependencies are distributed separately.
+**Working on a computer only?** Follow the [Unix instructions](docs/tutorial.md#on-a-computer). Everything below in this section is for ESP32-S3 displays.
 
-The [Unix walkthrough](docs/tutorial.md#on-a-computer) builds the module without display hardware. For ESP32, use a MicroPython checkout with its port dependencies initialized and its matching ESP-IDF environment active. The hardware examples here used MicroPython 1.29 with ESP-IDF 5.5.1. Pick a board definition matching the target’s flash, PSRAM and USB setup.
+### Before building for ESP32-S3
 
-For CMake ports, set USER_C_MODULES to the absolute path to src/micropython.cmake. For Unix make builds, use the absolute path to src instead. Build with floating-point support.
+At the board’s MicroPython prompt (`>>>`), try `import s3raycast, s3lcd`. If both modules load and the firmware was built with direct display support, skip to [display profiles](#display-profiles).
 
-For the Guition, use the absolute path to `guition.cmake` as USER_C_MODULES and the sibling `s3lcd/boards/ESP32_4848S040C_I` as BOARD_DIR. Start with a fresh build directory when changing frozen manifests. This configuration includes both C modules and the standard board manifest. It skips all optional assets from `s3lcd/modules/`. Scripts that need individual fonts or helper modules must provide them separately.
+For a new build, start with these three directories side by side.
 
-Here is the combined Guition build from the project root, with sibling `micropython` and `s3lcd` checkouts. This builds a firmware image and leaves the board untouched.
+```text
+projects/
+    micropython/    MicroPython source
+    s3lcd/          display driver and board definitions
+    s3raycast/      this project
+```
+
+Use [MicroPython v1.29.0](https://github.com/micropython/micropython/tree/v1.29.0) and [s3lcd v0.11.0](https://github.com/russhughes/s3lcd/tree/v0.11.0). Prepare the MicroPython ESP32 port dependencies and activate ESP-IDF 5.5.1. The Xbox driver is needed only for the controller examples.
+
+In a shell on your computer, open the `s3raycast` directory and run **one** of the following builds. Both use `guition.cmake` to include the two native modules and omit optional s3lcd fonts and artwork. The board settings select the hardware. Use a fresh build directory when changing boards or frozen modules. These commands only build files on your computer.
+
+### Guition ESP32-4848S040C_I
 
 ```sh
 ROOT="$PWD"
@@ -144,7 +153,7 @@ make -C "$MP/ports/esp32" all \
 
 ### LilyGO T-Embed and T-Display-S3 LCD
 
-For the tested 16 MiB boards with octal PSRAM, use the same combined module file. Its name reflects the original Guition target. The board and variant select the hardware. With ESP-IDF active and port dependencies ready, run the following from the project root using a fresh build directory.
+Use this build only for the 16 MiB flash models with octal PSRAM.
 
 ```sh
 ROOT="$PWD"
@@ -158,7 +167,11 @@ make -C "$MP/ports/esp32" all BOARD=ESP32_GENERIC_S3 BOARD_VARIANT=SPIRAM_OCT \
 grep -E '^(CONFIG_ESPTOOLPY_FLASHSIZE=|CONFIG_SPIRAM_MODE_OCT=)' "$BUILD/sdkconfig"
 ```
 
-Expect `16MB` and octal mode `y`. Verify the image layout against the device before using the board’s MicroPython installation procedure. The combined `firmware.bin` includes the bootloader and partition table. The application-only `micropython.bin` requires a compatible existing layout.
+For the LilyGO build, expect `16MB` and octal mode `y`.
+
+### Install the firmware
+
+Both builds put their images in the directory specified by `BUILD`. Save your board files before flashing. Verify the image layout against the device before using the board’s MicroPython installation procedure. The combined `firmware.bin` includes the bootloader and partition table. The application-only `micropython.bin` requires a compatible existing layout.
 
 ### Display profiles
 

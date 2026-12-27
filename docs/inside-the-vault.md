@@ -6,6 +6,8 @@ The Sunless Vault turns a grid renderer into a real-time dungeon game. To see wh
 
 ![A four-point counter over the Warden, with the remaining health bar and action strip](images/hit.png)
 
+**Where can I run it?** The full game runs on an ESP32-S3 with an LCD and a compatible Xbox BLE controller. On a computer, you can [test game rules](#test-a-rule-without-a-display) or [play Crystal Run in a terminal](tutorial.md#on-a-computer). The Unix build has no s3lcd display or Xbox input.
+
 ## Find the right file
 
 | If you want to change… | Start here | What it owns |
@@ -21,17 +23,22 @@ The Sunless Vault turns a grid renderer into a real-time dungeon game. To see wh
 
 ## Install the campaign
 
-Use MicroPython firmware with `s3raycast` and direct `s3lcd` support, a board-specific `tft_config`, and a BLE Xbox driver. The tested game uses the s3pad Gamepad context manager, button edges, reconnect and fresh pairing. Check the [build notes](../README.md#build) if the native modules are missing.
+### 1. Prepare the ESP32-S3
+
+Start with [combined ESP32-S3 firmware](../README.md#build). If Crystal Run already works on the LCD, the renderer and display are ready.
 
 For a fresh board, install the [display profile](../README.md#display-profiles) and copy [s3pad.py](https://github.com/russhughes/s3pad/blob/v0.2.0/s3pad.py) to the device root. Restart the board. If you already have an older system driver, see the package-local option below before replacing it.
 
-**Check the board first.** The commands below use a POSIX shell in the project root and an example USB port. Choose the port reported for your board. A connection may interrupt a running program. Save first.
+### 2. Check the connection
+
+Save your game before opening a USB session. In a shell on your computer, open the project root and run `mpremote connect list`. Replace the example port below with the one for your board.
 
 ```sh
-mpremote connect list
 PORT=/dev/ttyACM0
 mpremote connect "$PORT" exec 'import os, sys, s3raycast, s3lcd, tft_config, s3pad; print(sys.implementation, tft_config.BOARD, os.listdir())'
 ```
+
+### 3. Copy the game files
 
 For a **fresh installation** with no existing `s3raycast_demo` directory, copy this set together. The directory name matters because the modules use relative imports. If it already exists, skip the fresh-install block and compare the existing files before replacing anything. Never copy the game over your boot scripts.
 
@@ -43,10 +50,16 @@ mpremote connect "$PORT" cp examples/vault*.py examples/caves.bin examples/stone
 
 The earlier demos supply shared art and helpers. In particular, `vaultart` imports `rpg`, which imports `dungeon` and `quest`. The files `caves.bin` and `stone.bin` must sit beside `vaultart.py`. The standalone tutorial file is independent of this package.
 
-Choose **one** of these launch paths.
+### 4. Launch the campaign
 
-- **Current system s3pad.** At the REPL, run `from s3raycast_demo import vault` followed by `vault.main()`.
-- **Older system s3pad on the LilyGO boards.** Keep the existing module for the other games. With the current driver in a sibling s3pad checkout, install the private copy and launcher as shown below. The system module must still be importable because the earlier examples import it when the package loads.
+Choose the launcher by where you installed `s3pad.py`. The same choice applies after a reset.
+
+**Standard installation.** If you copied the current driver to the board root, run this command in the same computer shell on any supported board.
+
+```sh
+mpremote connect "$PORT" exec --no-follow 'from s3raycast_demo import vault; vault.main()'
+```
+**Optional setup for a LilyGO board with an older system driver.** Keep the existing module for the other games. With the current driver in a sibling s3pad checkout, install the private copy and launcher as shown below. The system module must still be importable because the earlier examples import it when the package loads.
 
 ```sh
 mpremote connect "$PORT" cp examples/tdplay.py ../s3pad/s3pad.py :s3raycast_demo/
@@ -160,7 +173,7 @@ On boards other than the Guition, the game uses the local tft_config.WIDE rotati
 
 Above 80,000 pixels, the camera doubles each pixel in both directions if both dimensions are even. Odd dimensions use native rendering. Use `vault.main(scale=1)` for native detail or `vault.main(scale=2)` for lower rendering cost on even dimensions. Menus and the HUD always draw at display resolution. Wide maps put the legend beside the cave.
 
-The listed sizes passed Unix MicroPython framebuffer and layout checks. Hardware tests covered the 480 × 480 Guition and both 320 × 170 LilyGO boards. Panel timing and frame rate depend on the board and driver.
+The Unix tests checked these sizes using an in-memory framebuffer and a test adapter for drawing the interface. The adapter is separate from the Unix build. Hardware tests covered the 480 × 480 Guition and both 320 × 170 LilyGO boards. Panel timing and frame rate depend on the board and driver.
 
 The Guition uses buffered RGB scanout at 7.2 MHz with two six-line buffers. On this panel, direct 9 MHz output drifted sideways despite passing framebuffer comparisons. See the [timing experiments](benchmarks.md#banded-dma-rendering). The T-Display-S3 uses an I80 bus. The T-Embed uses SPI.
 

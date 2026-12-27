@@ -16,18 +16,19 @@ MicroPython decides where you can walk, whether you collected the crystal and wh
 
 ## Choose a place to run it
 
-At a MicroPython prompt, try this first.
-
-```python
-import s3raycast
-print(s3raycast.Raycaster)
-```
-
-If the import works, skip the build. An import error means the running interpreter needs the C module compiled in. Copying the Python example alone cannot add it.
+Pick **one** route. [On a computer](#on-a-computer), the game draws a text maze in your terminal. [On an ESP32-S3](#on-an-esp32-s3), the game draws in color on the LCD. Both routes use the same Python file and keyboard commands.
 
 ### On a computer
 
-Use a Unix-like shell with a C toolchain, GNU Make and Python 3. These commands assume the project and a MicroPython checkout are siblings named `s3raycast/` and `micropython/`. Start in the project root. The example was tested with the project's MicroPython 1.29 Unix port. Initialize any missing port dependencies with the checkout's submodule target.
+**You need a Unix shell, a C compiler, GNU Make, Git and Python 3.** The build creates a MicroPython executable with `s3raycast`. It runs without a board, ESP-IDF or `s3lcd`.
+
+**1. Get MicroPython.** Open a terminal in the directory containing this project’s `README.md` and `examples/`. If you already have a sibling `micropython/` checkout at v1.29.0, skip this command.
+
+```sh
+git clone --branch v1.29.0 --depth 1 https://github.com/micropython/micropython.git ../micropython
+```
+
+**2. Build the interpreter.** Run these commands in the same terminal. If you already built this executable, go to step 3.
 
 ```sh
 ROOT="$PWD"
@@ -35,25 +36,45 @@ MP="$ROOT/../micropython"
 make -C "$MP/mpy-cross"
 make -C "$MP/ports/unix" submodules
 make -C "$MP/ports/unix" BUILD=build-ray USER_C_MODULES="$ROOT/src"
-RAY="$MP/ports/unix/build-ray/micropython"
+```
+
+**3. Check the build and play.** From the project root, use the executable you built. Running `python3` or a system copy of `micropython` can load a different interpreter.
+
+```sh
+RAY="../micropython/ports/unix/build-ray/micropython"
 "$RAY" -c 'import s3raycast; print(s3raycast.Raycaster)'
 "$RAY" examples/crystal_run.py
 ```
 
-On a little-endian computer the program prints a grayscale text preview of each RGB565 frame. Enlarge the terminal to at least 60 columns. The color screenshots in this guide show the same pixel buffer before conversion to text.
+The check should print `<class 'Raycaster'>`. Make the terminal at least 60 columns wide. You should see a maze made of characters followed by this prompt.
+
+```text
+Cell 1 1 E Find the crystal
+w forward, a/d turn, q quit >
+```
+
+Type `w` and press Enter. The scene redraws one step closer to the crystal. The color illustrations show the pixels before conversion to text. Continue to [play a round](#play-a-round) or [write your own version](#1-start-with-a-map).
 
 ### On an ESP32-S3
 
-Use firmware built with both modules and the correct `tft_config.py` for your board. See [building with s3lcd](../README.md#build). At the board prompt also check that `import s3lcd, tft_config` works. Use a free serial connection and an unused destination filename. Starting a new REPL session can stop a running game.
+**1. Check the board.** You need [firmware with both native modules](../README.md#build) and the [display profile](../README.md#display-profiles) for your board. At the board’s MicroPython prompt (`>>>`), run
+
+```python
+import s3raycast, s3lcd, tft_config
+print(tft_config.BOARD)
+```
+
+If a native module is missing, build and install the combined firmware. If only `tft_config` is missing, copy the profile to the device root and reset. Close the serial session before running `mpremote`.
+
+**2. Copy the example.** On your computer, run `mpremote connect list` in the project root. Save any running game first. Replace the sample port below with your board’s port and check that `crystal_run.py` is free to use.
 
 ```sh
-mpremote connect list
 PORT=/dev/ttyACM0
 mpremote connect "$PORT" cp examples/crystal_run.py :crystal_run.py
 mpremote connect "$PORT" repl
 ```
 
-Replace the sample port with the one printed for your board. At the **MicroPython** prompt enter the following. Keep this terminal open for the movement commands.
+**3. Start the game.** At the board’s `>>>` prompt, enter these two lines. Keep the terminal open for movement commands.
 
 ```python
 import crystal_run
@@ -64,7 +85,7 @@ The board draws the 3D view on the LCD. The terminal prints your location and as
 
 ## 1. Start with a map
 
-Create an empty `crystal_run.py`. Append the six numbered sections in order. Code marked **Try it** is a temporary check you run separately. You can also follow along in the complete source.
+Create an empty `crystal_run.py` in the project root. Keep the supplied `examples/crystal_run.py` as a reference. Append the six numbered sections in order. Code marked **Try it** is a temporary check you run separately. You can also follow along in the complete source.
 
 
 ```python
@@ -310,7 +331,7 @@ if __name__ == "__main__":
 
 ## Play a round
 
-Run the file using either method above. Type **one letter followed by Enter** per turn.
+To play your own version, use the same launch steps for [Unix](#on-a-computer) or [ESP32-S3](#on-an-esp32-s3), replacing `examples/crystal_run.py` with `crystal_run.py`. On the board, reset after copying to clear any previously imported version. Type **one letter followed by Enter** per turn.
 
 | Key | Action |
 |---|---|
