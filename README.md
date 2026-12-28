@@ -4,14 +4,16 @@
 
 ## Get started
 
+To play Crystal Run or The Sunless Vault on Linux x86-64 or Windows x64, [download the desktop package](docs/inside-the-vault.md#desktop-play). It includes both games and s3raycast v0.2.0. No build or GitHub account is required.
+
+To work from source, clone the repository.
+
 ```sh
 git clone https://github.com/russhughes/s3raycast.git
 cd s3raycast
 ```
 
-The quickest way to try the renderer is [Crystal Run in a terminal](docs/tutorial.md#on-a-computer). This build needs only MicroPython v1.29.0 and the Unix build tools. No display driver or GitHub sign-in is required.
-
-For ESP32-S3 displays, build with [s3lcd v0.12.0](docs/boards.md#before-building-for-esp32-s3). For a desktop window, use the [s3lcd_sdl2 v0.3.0 packages](docs/inside-the-vault.md#desktop-play), which include s3raycast v0.2.0. The desktop repository is private and requires a GitHub account with access.
+For [Crystal Run in a terminal](docs/tutorial.md#on-a-computer), you need MicroPython v1.29.0 and the Unix build tools. For ESP32-S3 displays, build with [s3lcd v0.12.0](docs/boards.md#before-building-for-esp32-s3).
 
 Upgrading from v0.1.0? The examples moved from `examples/` to `raycast_examples/`. Include `sprites.py` when updating the games on a board.
 
@@ -19,7 +21,7 @@ Upgrading from v0.1.0? The examples moved from `examples/` to `raycast_examples/
 
 | I want to… | Start here | What I’ll see |
 |---|---|---|
-| Play Crystal Run in a color window | [Build Unix MicroPython with SDL2](docs/tutorial.md#unix-window) | A 960 × 640 window. Press W to walk or A/D to turn. |
+| Play Crystal Run in a color window | [Download the package](docs/inside-the-vault.md#desktop-play) or [build Unix MicroPython with SDL2](docs/tutorial.md#unix-window) | A 960 × 640 window. Press W to walk or A/D to turn. |
 | Try the renderer in a terminal | [Build Unix MicroPython and run Crystal Run](docs/tutorial.md#on-a-computer) | A text view in the terminal. Type a command and press Enter. |
 | Try it on an ESP32-S3 | [Build the display firmware](#build), then [run Crystal Run](docs/tutorial.md#on-an-esp32-s3) | A color view on the LCD. Type commands over USB. |
 | Play The Sunless Vault | [Install the campaign](docs/inside-the-vault.md#install-the-campaign) or [start playing](docs/sunless-vault.md#start-playing) | Play on an ESP32-S3 or [in an SDL2 window](docs/inside-the-vault.md#desktop-play) with Xbox or keyboard controls. |

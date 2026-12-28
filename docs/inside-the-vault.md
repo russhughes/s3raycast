@@ -8,13 +8,16 @@ The Sunless Vault turns a grid renderer into a real-time dungeon game. To see wh
 
 ## Desktop play
 
-With access to the desktop repository, sign in to GitHub and download the
-[s3lcd_sdl2 v0.3.0 release](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0)
-for Linux x86-64 or Windows x64. Extract the complete archive into a new
-directory. Both packages include s3raycast v0.2.0 and the game assets.
+Download the [s3lcd_sdl2 v0.3.0 release](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0) for your platform. Both packages include s3raycast v0.2.0 and both games. Extract the entire archive into a new directory and run a launcher from there.
 
-- On Linux, run `./vault` from the extracted directory.
-- On Windows, launch `The Sunless Vault.cmd`. Keep `SDL2.dll` beside `micropython.exe`.
+| Download | The Sunless Vault | Crystal Run |
+|---|---|---|
+| [Linux x86-64](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz) | `./vault` | `./crystal-run` |
+| [Windows x64](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip) | `The Sunless Vault.cmd` | `Crystal Run.cmd` |
+
+On Windows, keep `SDL2.dll` beside `micropython.exe`.
+
+The release also provides [SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/SHA256SUMS) and [license notices](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd_sdl2-v0.3.0-licenses.zip).
 
 See the [desktop guide](https://russhughes.github.io/s3lcd_sdl2/) for runtime requirements and controls.
 
