@@ -6,28 +6,46 @@ The Sunless Vault turns a grid renderer into a real-time dungeon game. To see wh
 
 ![A four-point counter over the Warden, with the remaining health bar and action strip](images/hit.png)
 
-**Where can I run it?** The full game runs on an ESP32-S3 with an LCD and a compatible Xbox BLE controller. On a computer, you can [test game rules](#test-a-rule-without-a-display) or [play Crystal Run in a terminal](tutorial.md#on-a-computer). The Unix build has no s3lcd display or Xbox input.
+## Desktop play
+
+Extract the s3lcd_sdl2 v0.2.0 desktop package into a new directory and launch
+`./vault` on Linux or `The Sunless Vault.cmd` on Windows.
+
+For a source checkout, build the [SDL2 interpreter](tutorial.md#unix-window) with both native modules. From the s3raycast root run the following command on Linux.
+
+```sh
+../micropython/ports/unix/build-sdl2/micropython -X heapsize=8m desktop/play.py
+```
+
+On Windows use the s3lcd_sdl2 MinGW build with s3raycast enabled and SDL2.dll beside the executable. From the game root run `micropython.exe -X heapsize=8m desktop/play.py` with that executable on your path.
+
+The launcher loads `desktop/tft_config.py` and `desktop/s3pad.py` before any board drivers in the project root. The same campaign draws into a 640 × 448 RGB565 buffer presented at 2×. SDL2 reads the first mapped controller and the keyboard. Losing focus or unplugging the controller pauses play. Checkpoint files use the prefix `.s3raycast-vault` under HOME on Linux or USERPROFILE on Windows. See [desktop controls](sunless-vault.md#start-playing).
 
 ## Find the right file
 
 | If you want to change… | Start here | What it owns |
 |---|---|---|
-| The main loop or screens | [vault.py](../examples/vault.py) | Controller states, menus, camera, HUD and display lifecycle |
-| A rule, encounter or save | [vaultworld.py](../examples/vaultworld.py) | Run, Entity, Dialogue, Shop, floor generation and persistence |
-| Movement | [player.py](../examples/player.py) | Axis normalization, movement, circle collision and sliding |
-| Walls, sprites and fonts | [vaultart.py](../examples/vaultart.py) | Asset loading, palettes, gate, monster and warning textures |
-| Button prompts | [vaultbuttons.py](../examples/vaultbuttons.py), [vaultkeys.py](../examples/vaultkeys.py), [vaultsmall.py](../examples/vaultsmall.py) | Standard and compact button masks and compact text |
-| Xbox driver selection | [tdplay.py](../examples/tdplay.py) | Points the campaign at a package-local s3pad driver |
+| The main loop or screens | [vault.py](../raycast_examples/vault.py) | Controller states, menus, camera, HUD and display lifecycle |
+| A rule, encounter or save | [vaultworld.py](../raycast_examples/vaultworld.py) | Run, Entity, Dialogue, Shop, floor generation and persistence |
+| Movement | [player.py](../raycast_examples/player.py) | Axis normalization, movement, circle collision and sliding |
+| Shared characters and items | [sprites.py](../raycast_examples/sprites.py) | Shared texture IDs, palettes and loaders |
+| Walls, sprites and fonts | [vaultart.py](../raycast_examples/vaultart.py) | Asset loading, palettes, gate, monster and warning textures |
+| Button prompts | [vaultbuttons.py](../raycast_examples/vaultbuttons.py), [vaultkeys.py](../raycast_examples/vaultkeys.py), [vaultsmall.py](../raycast_examples/vaultsmall.py) | Standard and compact button masks and compact text |
+| Xbox driver selection | [tdplay.py](../raycast_examples/tdplay.py) | Points the campaign at a package-local s3pad driver |
 | C API and buffers | [s3raycast.c](../src/s3raycast.c) | Input checks, data ownership, drawing targets and DMA |
 | Projection | [raycast.c](../src/raycast.c), [fixed.c](../src/fixed.c) | Grid traversal, wall depth, planes and sprites |
+
+The compact text and controller fonts remain separate modules. The s3lcd
+text renderer reads one glyph width and height per module. Small screens use
+8 × 8 letters and 16 × 16 button icons.
 
 ## Install the campaign
 
 ### 1. Prepare the ESP32-S3
 
-Start with [combined ESP32-S3 firmware](../README.md#build). If Crystal Run already works on the LCD, the renderer and display are ready.
+Start with [combined ESP32-S3 firmware](boards.md). If Crystal Run already works on the LCD, the renderer and display are ready.
 
-For a fresh board, install the [display profile](../README.md#display-profiles) and copy [s3pad.py](https://github.com/russhughes/s3pad/blob/v0.2.0/s3pad.py) to the device root. Restart the board. If you already have an older system driver, see the package-local option below before replacing it.
+For a fresh board, install the [display profile](boards.md#display-profiles) and copy [s3pad.py](https://github.com/russhughes/s3pad/blob/v0.2.0/s3pad.py) to the device root. Restart the board. If you already have an older system driver, see the package-local option below before replacing it.
 
 ### 2. Check the connection
 
@@ -44,11 +62,11 @@ For a **fresh installation** with no existing `s3raycast_demo` directory, copy t
 
 ```sh
 mpremote connect "$PORT" mkdir :s3raycast_demo
-mpremote connect "$PORT" cp examples/__init__.py examples/player.py examples/guition.py examples/dungeon.py examples/quest.py examples/rpg.py :s3raycast_demo/
-mpremote connect "$PORT" cp examples/vault*.py examples/caves.bin examples/stone.bin :s3raycast_demo/
+mpremote connect "$PORT" cp raycast_examples/__init__.py raycast_examples/player.py raycast_examples/sprites.py :s3raycast_demo/
+mpremote connect "$PORT" cp raycast_examples/vault*.py raycast_examples/caves.bin raycast_examples/stone.bin :s3raycast_demo/
 ```
 
-The earlier demos supply shared art and helpers. In particular, `vaultart` imports `rpg`, which imports `dungeon` and `quest`. The files `caves.bin` and `stone.bin` must sit beside `vaultart.py`. The standalone tutorial file is independent of this package.
+Vault loads shared artwork directly from [sprites.py](../raycast_examples/sprites.py). The earlier games are optional. When updating an existing install, include `sprites.py` with the updated Vault modules. The files `caves.bin` and `stone.bin` must sit beside `vaultart.py`. The standalone tutorial file is independent of this package.
 
 ### 4. Launch the campaign
 
@@ -59,10 +77,10 @@ Choose the launcher by where you installed `s3pad.py`. The same choice applies a
 ```sh
 mpremote connect "$PORT" exec --no-follow 'from s3raycast_demo import vault; vault.main()'
 ```
-**Optional setup for a LilyGO board with an older system driver.** Keep the existing module for the other games. With the current driver in a sibling s3pad checkout, install the private copy and launcher as shown below. The system module must still be importable because the earlier examples import it when the package loads.
+**Optional setup for a LilyGO board with an older system driver.** Keep the existing module for the other games. With the current driver in a sibling s3pad checkout, install the private copy and launcher as shown below. Keep the system module importable. `vault.py` imports it before `tdplay.py` selects the private copy.
 
 ```sh
-mpremote connect "$PORT" cp examples/tdplay.py ../s3pad/s3pad.py :s3raycast_demo/
+mpremote connect "$PORT" cp raycast_examples/tdplay.py ../s3pad/s3pad.py :s3raycast_demo/
 mpremote connect "$PORT" exec --no-follow 'from s3raycast_demo import tdplay; tdplay.main()'
 ```
 
@@ -88,7 +106,7 @@ While a menu is open, `redraw` limits screen updates to changes in selection or 
 The world module depends on the movement code, math and JSON. Run this from the project root with ordinary Python 3 or Unix MicroPython. It exercises the real dialogue and checkpoint logic without writing a save file.
 
 ```python
-from examples.vaultworld import Run, ACTIVE
+from raycast_examples.vaultworld import Run, ACTIVE
 
 game = Run(1234)
 assert game.target().kind == "Mira"
@@ -181,18 +199,18 @@ At 320 × 170 a single display buffer occupies 108,800 bytes. Rendering at 160 �
 
 ### Art and attribution
 
-- [cave_tiles.py](../tools/cave_tiles.py) generates the 108 KiB [wall texture file](../examples/caves.bin) and 24 KiB [stone texture file](../examples/stone.bin). Run `python3 tools/cave_tiles.py` to regenerate both files. Each floor loads eight 48 × 48 wall textures and one 64 × 64 stone texture. The floor and shadowed ceiling share that stone tile.
-- [vaultart.py](../examples/vaultart.py) provides floor palettes, the gate, a font expanded from the built-in MicroPython font, and additional Kenney Tiny Dungeon sprites. Tiles 0120, 0121, 0122 and 0110 are the bat, shade, Warden and Ash King. The local pack lists CC0. See [Kenney](https://kenney.nl/assets/tiny-dungeon).
+- [cave_tiles.py](../tools/cave_tiles.py) generates the 108 KiB [wall texture file](../raycast_examples/caves.bin) and 24 KiB [stone texture file](../raycast_examples/stone.bin). Run `python3 tools/cave_tiles.py` to regenerate both files. Each floor loads eight 48 × 48 wall textures and one 64 × 64 stone texture. The floor and shadowed ceiling share that stone tile.
+- [vaultart.py](../raycast_examples/vaultart.py) provides floor palettes, the gate, a font expanded from the built-in MicroPython font, and additional Kenney Tiny Dungeon sprites. Tiles 0120, 0121, 0122 and 0110 are the bat, shade, Warden and Ash King. The local pack lists CC0. See [Kenney](https://kenney.nl/assets/tiny-dungeon).
 
 ### Sprite artwork
 
 The ten Tiny Dungeon tiles use transparent exterior pixels in the packed game data. The original palettes and interior details remain. Dialogue portraits and attack warnings use the same silhouettes. In each pair of rows the original sprites appear above their in-game versions.
 
-![Before and after removing exterior outlines](sprite-comparison.png)
+![Before and after removing exterior outlines](images/sprite-comparison.png)
 
 ### Xbox prompt artwork
 
-The menus and action strip use the Xbox Series icons from Kenney Input Prompts 1.5A (CC0). The [button font](../examples/vaultbuttons.py) stores eight 32 × 32 masks in 1,024 bytes. The display tints each at draw time. This saves 15 KiB of bitmap storage compared with eight RGB565 buffers, excluding Python module and object overhead.
+The menus and action strip use the Xbox Series icons from Kenney Input Prompts 1.5A (CC0). The [button font](../raycast_examples/vaultbuttons.py) stores eight 32 × 32 masks in 1,024 bytes. The display tints each at draw time. This saves 15 KiB of bitmap storage compared with eight RGB565 buffers, excluding Python module and object overhead.
 
 The generated font is included. To rebuild from the local Kenney library with Node and ImageMagick installed, run `node tools/pack-prompts.js` from the project root. An optional first argument selects another Xbox Series/Default folder.
 
@@ -206,7 +224,7 @@ The following are historical snapshots of specific builds. Later combat and HUD 
 
 ### T-Display-S3
 
-The tested board has an older system s3pad.py. Keep that file for other games. The [LilyGO launcher](../examples/tdplay.py) uses a private copy of the newer s3pad.py placed beside it in s3raycast_demo. To restart the game from the board REPL, run
+The tested board has an older system s3pad.py. Keep that file for other games. The [LilyGO launcher](../raycast_examples/tdplay.py) uses a private copy of the newer s3pad.py placed beside it in s3raycast_demo. To restart the game from the board REPL, run
 
 ```python
 from s3raycast_demo import tdplay

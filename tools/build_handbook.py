@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/handbook.html"
 PAGES = {
     ROOT / "README.md": ("library", "Library reference"),
+    ROOT / "docs/boards.md": ("boards", "ESP32-S3 setup"),
     ROOT / "docs/tutorial.md": ("tutorial", "Build Crystal Run"),
     ROOT / "docs/inside-the-vault.md": ("developer", "Inside the Vault"),
     ROOT / "docs/sunless-vault.md": ("player", "Player guide"),
@@ -75,7 +76,7 @@ def chapter(path, number):
 def build():
     """Write the portable handbook and reject missing internal destinations."""
     nav, chapters = zip(*(chapter(p, i) for i, p in enumerate(PAGES, 1)))
-    template = (ROOT / "tools/handbook.html").read_text(encoding="utf-8")
+    template = (ROOT / "tools/handbook_template.html").read_text(encoding="utf-8")
     page = template.replace("<!--NAV-->", "".join(nav)).replace("<!--CHAPTERS-->", "".join(chapters))
     doc = BeautifulSoup(page, "html.parser")
     ids = [tag["id"] for tag in doc.select("[id]")]

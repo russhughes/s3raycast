@@ -2,7 +2,7 @@
 
 from array import array
 import framebuf
-from . import rpg
+from . import sprites
 
 WIDTH = HEIGHT = 16
 FIRST, LAST = 32, 126
@@ -77,7 +77,7 @@ def load(camera):
     Args:
         camera: Raycaster owning this run's texture registry.
     """
-    rpg.load_art(camera)
+    sprites.load_art(camera)
     colors = {".": 0xf81f, "y": 0xfe47, "s": 0x634e, "w": 0xafff,
               "b": 0x04bb, "d": 0x18af}
     pixels = array("H", (colors[c] for row in GATE for c in row))

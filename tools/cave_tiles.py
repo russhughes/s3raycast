@@ -86,7 +86,7 @@ def stone(tile, size=N):
 def bake():
     """Write the three floor sets in texture ID order."""
     tiles = [stone(i) for i in range(8)]
-    target = Path(__file__).resolve().parents[1] / "examples" / "caves.bin"
+    target = Path(__file__).resolve().parents[1] / "raycast_examples" / "caves.bin"
     with target.open("wb") as out, target.with_name("stone.bin").open("wb") as floors:
         for depth, ramp in enumerate(PALETTES):
             colors = []

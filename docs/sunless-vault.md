@@ -4,11 +4,15 @@
 
 **Escape three cave floors with your Xbox controller.** Each floor has one gatekeeper. Defeat it, pick up the key it drops and find the gate in the southeast. Mira’s quests are optional, but the gold can buy you better gear. The gates only go forward.
 
-![Copper Cells, Glass Catacombs and Ember Court in floor order](caverns.png)
+![Copper Cells, Glass Catacombs and Ember Court in floor order](images/caverns.png)
 
 ## Start playing
 
-This guide assumes the game is installed on an ESP32-S3 with a display. For a first installation, follow [Install the campaign](inside-the-vault.md#install-the-campaign). To try a game on a computer instead, see [Crystal Run](tutorial.md#on-a-computer).
+On a board, [install the campaign](inside-the-vault.md#install-the-campaign). On a computer, [launch the SDL2 version](inside-the-vault.md#desktop-play) and click the game window. Connect an Xbox controller over USB or pair it through the operating system.
+
+On desktop, losing focus or disconnecting a controller pauses play. Release held keys and controller buttons before pressing **Enter** or **A** to resume. You can use the keyboard while the controller is disconnected.
+
+With a keyboard, move with **WASD**, look with the **arrow keys** and sprint with **Left Shift**. Use **Up/Down** to select replies. **Enter/E** is A, **M/Backspace** is B, **Space** is X, **H** is Y, **Q/F** are LB/RB, **Tab** is View and **Esc** is Menu.
 
 If the game is already running, turn on your controller. When asked, move a stick and release all controls. On the title screen press **A** to continue the latest checkpoint or begin if none exists. Press **X** for a fresh expedition. Starting over leaves your saved run intact until you save again.
 

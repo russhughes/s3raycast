@@ -1,6 +1,6 @@
 # Guition ESP32-4848S040C_I benchmarks
 
-The ESP32-S3 ran MicroPython 1.29.0 with s3lcd and s3raycast. Each row covers 100 frames of the same scripted camera orbit from examples/guition.py. All passes fill the 480 × 480 display directly. A 240 × 240 render uses nearest-neighbor 2× scaling. The two 64 × 64 RGB565 textures use 16 KiB of pixel data and are prepared before timing.
+The ESP32-S3 ran MicroPython 1.29.0 with s3lcd and s3raycast. Each row covers 100 frames of the same scripted camera orbit from raycast_examples/guition.py. All passes fill the 480 × 480 display directly. A 240 × 240 render uses nearest-neighbor 2× scaling. The two 64 × 64 RGB565 textures use 16 KiB of pixel data and are prepared before timing.
 
 Distance shading reaches minimum brightness at six cells. Directional shading stays on in every pass. FPS includes Python camera updates, rendering and display.show(). These are measured loop rates, not an independent measurement of panel refresh or visual quality.
 
@@ -31,7 +31,7 @@ Distance shading reaches minimum brightness at six cells. Directional shading st
 | Standard default | 480 × 480 | Yes | No | 37.03 | 16.04 | 18.79 |
 | Standard default | 480 × 480 | Yes | Yes | 37.18 | 16.04 | 18.74 |
 
-To repeat the wall benchmark, set SPRITE_DEMO to False in the [Guition example](../examples/guition.py) and set PANEL_HZ to 9_000_000. For the board default, set PANEL_HZ to None and run once with ZERO_COPY set to True and once with it set to False. Each pass is a single sample. Display synchronization can cause a small rendering cost to produce a large step in FPS.
+To repeat the wall benchmark, set SPRITE_DEMO to False in the [Guition example](../raycast_examples/guition.py) and set PANEL_HZ to 9_000_000. For the board default, set PANEL_HZ to None and run once with ZERO_COPY set to True and once with it set to False. Each pass is a single sample. Display synchronization can cause a small rendering cost to produce a large step in FPS.
 
 ## Tiny Dungeon sprite pass
 
@@ -108,3 +108,33 @@ The first two rows isolate the drawing improvement. Faster drawing at the old cl
 The renderer composes sprite rectangles over the background in two alternating bands of internal RAM. While DMA moves one band into the idle display buffer the CPU draws the next. The display still waits for a safe swap. All 1,440 timed frames used 30 transfers each. The application image grew by 1,968 bytes. The scratch buffers require 30,784 bytes of internal RAM during each frame, in addition to the queue and driver overhead.
 
 The host comparison matched 500 frames against the previous renderer, including dense scenes that fell back to CPU drawing. Six full-width 20-row captures on the Guition crossed band boundaries and matched reference images drawn by the CPU. These checks verify framebuffer contents. They cannot detect physical scanout drift.
+
+## Vault dependency cleanup
+
+The campaign now imports [shared sprites](../raycast_examples/sprites.py)
+directly. A standard board install needs 11 files totaling 239,957 bytes,
+down from 14 files totaling 261,104 bytes. Both counts include the two
+binary texture files and exclude the board profile and gamepad driver.
+
+| Guition ESP32-S3 measurement | Before | After |
+|---|---:|---:|
+| Python heap added by importing Vault | 76,256 B | 65,632 B |
+| Largest sampled game heap increase after GC | 172,448 B | 161,824 B |
+| Mean render time | 27.644 ms | 27.628 ms |
+| Presented frames per second | 27.112 | 27.086 |
+| Application image | 1,814,928 B | 1,814,928 B |
+
+Both runs used the same 240 MHz board and MicroPython 1.29.0. The test
+loaded each set of source files from a RAM filesystem, then measured heap
+growth relative to the staged baseline after garbage collection. The game
+samples include the display, scene and active run. They exclude the staging
+filesystem and do not measure transient peaks or ESP-IDF allocations.
+
+Each version ran 540 timed frames, three passes of 60 frames on each of
+three floors at seed 1234. A 240 × 240 camera rendered at 2× on a 480 × 480
+panel using double buffering, six bounce-buffer lines and a 7.2 MHz pixel
+clock. Fixed 48 ms simulation steps used the same turns and guarded combat
+on the last floor. Frame rate includes simulation, drawing and presentation.
+Controller polling and initial floor loading were outside the timed loop.
+The small frame-rate difference was under 0.1%. The firmware images matched
+byte for byte because the examples are loaded from files.

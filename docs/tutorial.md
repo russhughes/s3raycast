@@ -6,7 +6,7 @@
 
 ![A blue crystal floating in a brick corridor](images/crystal.png)
 
-[Complete source for Crystal Run](../examples/crystal_run.py) · [Skip to the controls](#play-a-round)
+[Complete source for Crystal Run](../raycast_examples/crystal_run.py) · [Skip to the controls](#play-a-round)
 
 ## What does the library do?
 
@@ -16,13 +16,29 @@ MicroPython decides where you can walk, whether you collected the crystal and wh
 
 ## Choose a place to run it
 
-Pick **one** route. [On a computer](#on-a-computer), the game draws a text maze in your terminal. [On an ESP32-S3](#on-an-esp32-s3), the game draws in color on the LCD. Both routes use the same Python file and keyboard commands.
+Choose a [color window](#unix-window), a [text terminal](#on-a-computer) or an [ESP32-S3 LCD](#on-an-esp32-s3). The six coding steps below build the terminal and board versions. The [complete example](../raycast_examples/crystal_run.py) adds an optional SDL2 window with an objective and controls.
+
+### Unix window
+
+Use a desktop session with a compiler, GNU Make, Python 3, pkg-config and SDL2 development headers (`libsdl2-dev` on Debian or Ubuntu). Start in the s3raycast root. You need sibling checkouts of MicroPython v1.29.0 and [s3lcd_sdl2 v0.2.0](https://github.com/russhughes/s3lcd_sdl2/tree/v0.2.0) with the writable RGB565 buffer and input methods.
+
+```sh
+MP="$PWD/../micropython"
+make -C "$MP/mpy-cross"
+make -C "$MP/ports/unix" submodules
+make -C "$MP/ports/unix" BUILD=build-sdl2 USER_C_MODULES="$PWD/src $PWD/../s3lcd_sdl2/src"
+"$MP/ports/unix/build-sdl2/micropython" -X heapsize=4m raycast_examples/crystal_run.py --window
+```
+
+Click the window and press **W** or **↑** to walk, **A/D** or **←/→** to turn. Each press takes one turn immediately. Collect the blue crystal and walk through the arch. Press **R** after escaping to replay, or **Esc** or **Q** to quit. Omit `--window` to run in the terminal.
+
+The renderer writes 240 × 160 RGB565 pixels directly into `s3lcd.ESPLCD`. A `framebuf.FrameBuffer` shares that memory to add the objective and controls. SDL2 presents the result at 4× scale. The window handles keys through `display.poll()` while the terminal version waits for `input()`.
 
 ### On a computer
 
-**You need a Unix shell, a C compiler, GNU Make, Git and Python 3.** The build creates a MicroPython executable with `s3raycast`. It runs without a board, ESP-IDF or `s3lcd`.
+**Terminal mode.** You need a Unix shell, a C compiler, GNU Make, Git and Python 3. The build creates a MicroPython executable with `s3raycast`. It runs without a board, ESP-IDF or `s3lcd`.
 
-**1. Get MicroPython.** Open a terminal in the directory containing this project’s `README.md` and `examples/`. If you already have a sibling `micropython/` checkout at v1.29.0, skip this command.
+**1. Get MicroPython.** Open a terminal in the directory containing this project’s `README.md` and `raycast_examples/`. If you already have a sibling `micropython/` checkout at v1.29.0, skip this command.
 
 ```sh
 git clone --branch v1.29.0 --depth 1 https://github.com/micropython/micropython.git ../micropython
@@ -43,7 +59,7 @@ make -C "$MP/ports/unix" BUILD=build-ray USER_C_MODULES="$ROOT/src"
 ```sh
 RAY="../micropython/ports/unix/build-ray/micropython"
 "$RAY" -c 'import s3raycast; print(s3raycast.Raycaster)'
-"$RAY" examples/crystal_run.py
+"$RAY" raycast_examples/crystal_run.py
 ```
 
 The check should print `<class 'Raycaster'>`. Make the terminal at least 60 columns wide. You should see a maze made of characters followed by this prompt.
@@ -57,7 +73,7 @@ Type `w` and press Enter. The scene redraws one step closer to the crystal. The 
 
 ### On an ESP32-S3
 
-**1. Check the board.** You need [firmware with both native modules](../README.md#build) and the [display profile](../README.md#display-profiles) for your board. At the board’s MicroPython prompt (`>>>`), run
+**1. Check the board.** You need [firmware with both native modules](boards.md) and the [display profile](boards.md#display-profiles) for your board. At the board’s MicroPython prompt (`>>>`), run
 
 ```python
 import s3raycast, s3lcd, tft_config
@@ -70,7 +86,7 @@ If a native module is missing, build and install the combined firmware. If only 
 
 ```sh
 PORT=/dev/ttyACM0
-mpremote connect "$PORT" cp examples/crystal_run.py :crystal_run.py
+mpremote connect "$PORT" cp raycast_examples/crystal_run.py :crystal_run.py
 mpremote connect "$PORT" repl
 ```
 
@@ -85,7 +101,7 @@ The board draws the 3D view on the LCD. The terminal prints your location and as
 
 ## 1. Start with a map
 
-Create an empty `crystal_run.py` in the project root. Keep the supplied `examples/crystal_run.py` as a reference. Append the six numbered sections in order. Code marked **Try it** is a temporary check you run separately. You can also follow along in the complete source.
+Create an empty `crystal_run.py` in the project root. Keep the supplied `raycast_examples/crystal_run.py` as a reference. Append the six numbered sections in order. Code marked **Try it** is a temporary check you run separately. You can also follow along in the complete source.
 
 
 ```python
@@ -331,7 +347,7 @@ if __name__ == "__main__":
 
 ## Play a round
 
-To play your own version, use the same launch steps for [Unix](#on-a-computer) or [ESP32-S3](#on-an-esp32-s3), replacing `examples/crystal_run.py` with `crystal_run.py`. On the board, reset after copying to clear any previously imported version. Type **one letter followed by Enter** per turn.
+To play your own version, use the same launch steps for [Unix](#on-a-computer) or [ESP32-S3](#on-an-esp32-s3), replacing `raycast_examples/crystal_run.py` with `crystal_run.py`. On the board, reset after copying to clear any previously imported version. In the terminal or serial console, type **one letter followed by Enter** per turn. In the SDL2 window, press the letter alone.
 
 | Key | Action |
 |---|---|
@@ -358,7 +374,7 @@ If you left the serial terminal while the game was waiting for a move, reconnect
 - Move `GEM` to (3, 3). Trace the route on the map before playing. Verify that changing the goal never opens a wall.
 - Try `camera.look(12)` after camera setup on current firmware. Look down to bring the floor into view, then try −12 to look up.
 - For a moving target, call `camera.move(0, x, y)` on the active sprite and update the pickup rule to use the same coordinates.
-- For smooth movement, see how [the campaign's Player](../examples/player.py) checks a circular footprint in small steps. A simple endpoint check can skip walls at sprint speed.
+- For smooth movement, see how [the campaign's Player](../raycast_examples/player.py) checks a circular footprint in small steps. A simple endpoint check can skip walls at sprint speed.
 
 ## If something goes wrong
 

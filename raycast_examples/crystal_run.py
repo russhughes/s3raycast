@@ -84,7 +84,7 @@ def step(x, y, facing, command):
     return x, y, facing
 
 
-def play(target, width, height, show, read=input):
+def play(target, width, height, show, read=input, overlay=None):
     """Play until the player escapes or quits.
 
     Args:
@@ -93,6 +93,7 @@ def play(target, width, height, show, read=input):
         height: Target height in pixels.
         show: Zero-argument callback that presents a finished frame.
         read: Input function accepting a prompt and returning a string.
+        overlay: Optional function receiving the position, heading and crystal state.
 
     Returns:
         True on escape, False on quit.
@@ -103,6 +104,8 @@ def play(target, width, height, show, read=input):
     place_objects(camera, carrying)
     while True:
         camera.render(target, x + .5, y + .5, facing * math.pi / 2)
+        if overlay is not None:
+            overlay(x, y, facing, carrying)
         show()
         if (x, y) == EXIT and carrying:
             print("You escaped with the crystal!")
@@ -119,8 +122,58 @@ def play(target, width, height, show, read=input):
             print("Crystal collected. The gate is open.")
 
 
+def window():
+    """Play in an SDL2 window using the desktop s3lcd module.
+
+    Returns:
+        True if the last round ended at the gate, otherwise False.
+    """
+    import framebuf
+    import time
+    import s3lcd
+
+    display = s3lcd.ESPLCD(240, 160, 4)
+    hud = framebuf.FrameBuffer(display, 240, 160, framebuf.RGB565)
+    keys = {"W": "w", "Up": "w", "A": "a", "Left": "a", "D": "d",
+            "Right": "d", "Q": "q", "Escape": "q", "Quit": "q", "R": "r"}
+
+    def read_key(prompt):
+        """Wait for one movement or quit key while servicing window events."""
+        while True:
+            key = keys.get(display.poll())
+            if key and (key != "r" or prompt == "replay"):
+                return key
+            time.sleep_ms(10)
+
+    def overlay(x, y, facing, carrying):
+        """Draw the objective, location and controls over the rendered view."""
+        won = carrying and (x, y) == EXIT
+        goal = "You escaped!" if won else "Find the gate" if carrying else "Find the crystal"
+        hud.fill_rect(0, 0, 240, 16, 0x08c4)
+        hud.text(goal, 6, 4, 0x47ff)
+        hud.text("%d,%d %s" % (x, y, "ESWN"[facing]), 194, 4, 0xffff)
+        hud.fill_rect(0, 144, 240, 16, 0x08c4)
+        help_text = "R Replay    Q Quit" if won else "W Walk   A/D Turn   Q Quit"
+        hud.text(help_text, (240 - len(help_text) * 8) // 2, 148, 0xffff)
+
+    display.init()
+    try:
+        display.title("Crystal Run  |  s3raycast")
+        display.poll()  # Take over event handling before the first show().
+        while play(display, 240, 160, display.show, read_key, overlay):
+            while True:
+                key = read_key("replay")
+                if key == "q":
+                    return True
+                if key == "r":
+                    break
+        return False
+    finally:
+        display.deinit()
+
+
 def main():
-    """Use the board display on ESP32 or a text preview on Unix MicroPython."""
+    """Use the board LCD, a Unix SDL2 window or a terminal preview."""
     import sys
     if sys.platform == "esp32":
         import tft_config
@@ -134,6 +187,8 @@ def main():
             return play(display, display.width(), display.height(), display.show)
         finally:
             display.deinit()
+    if "--window" in sys.argv:
+        return window()
     width, height = 240, 160
     pixels = bytearray(2 * width * height)
 

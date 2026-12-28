@@ -27,4 +27,4 @@ for (const name of names) {
             '\\x' + v.toString(16).padStart(2, '0')).join('') + '"\n';
     }
 }
-writeFileSync('examples/vaultbuttons.py', file + ')\n');
+writeFileSync('raycast_examples/vaultbuttons.py', file + ')\n');

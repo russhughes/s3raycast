@@ -6,7 +6,7 @@ import time
 import s3pad
 import s3raycast
 import tft_config
-from . import guition
+from . import sprites
 from .player import axis
 from . import vaultart as art
 from . import vaultbuttons as buttons
@@ -350,7 +350,7 @@ def conversation(ui, talk, gold):
     ui.box(12, 12, 456, 456, STONE)
     ui.box(15, 15, 450, 450, INK)
     ui.box(26, 26, 428, 64, PANEL)
-    palette, pixels = guition.ART[1 if talk.speaker == "Mira" else 0]
+    palette, pixels = sprites.ART[1 if talk.speaker == "Mira" else 0]
     zoom = max(1, min(ui.width, ui.h)//160)
     px = ui.left + 60*ui.width//480 - 8*zoom
     py = ui.y(58) - 8*zoom
@@ -916,6 +916,14 @@ def main(timeout_ms=0, seed=None, *, buffered=True, display=None, rotation=None,
                     time.sleep_ms(15)
                     continue
                 press = pad.pressed
+                if getattr(pad, "interrupted", False) and mode == "play":
+                    mode, redraw = "pause", True
+                if getattr(pad, "close_requested", False):
+                    if mode == "play":
+                        mode = "pause"
+                    asking_exit, exit_selected, redraw = True, False, True
+                    exit_prompt(ui, exit_selected, mode == "pause")
+                    continue
                 if asking_exit:
                     if press(s3pad.B | s3pad.MENU):
                         asking_exit = False
