@@ -2,7 +2,18 @@
 
 **s3raycast** turns a grid map, textures and a camera position into a first-person view. The C module draws the pixels. Your MicroPython code controls movement, collisions and game rules.
 
-For desktop packages, use **s3raycast v0.2.0** with **s3lcd_sdl2 v0.2.0**. The examples moved from `examples/` to `raycast_examples/`. When upgrading a board, include `sprites.py` with the game modules.
+## Get started
+
+```sh
+git clone https://github.com/russhughes/s3raycast.git
+cd s3raycast
+```
+
+The quickest way to try the renderer is [Crystal Run in a terminal](docs/tutorial.md#on-a-computer). This build needs only MicroPython v1.29.0 and the Unix build tools. No display driver or GitHub sign-in is required.
+
+For ESP32-S3 displays, build with [s3lcd v0.12.0](docs/boards.md#before-building-for-esp32-s3). For a desktop window, use the [s3lcd_sdl2 v0.3.0 packages](docs/inside-the-vault.md#desktop-play), which include s3raycast v0.2.0. The desktop repository is private and requires a GitHub account with access.
+
+Upgrading from v0.1.0? The examples moved from `examples/` to `raycast_examples/`. Include `sprites.py` when updating the games on a board.
 
 ## Choose a setup
 

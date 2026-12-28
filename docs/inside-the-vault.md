@@ -8,8 +8,15 @@ The Sunless Vault turns a grid renderer into a real-time dungeon game. To see wh
 
 ## Desktop play
 
-Extract the s3lcd_sdl2 v0.2.0 desktop package into a new directory and launch
-`./vault` on Linux or `The Sunless Vault.cmd` on Windows.
+With access to the desktop repository, sign in to GitHub and download the
+[s3lcd_sdl2 v0.3.0 release](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0)
+for Linux x86-64 or Windows x64. Extract the complete archive into a new
+directory. Both packages include s3raycast v0.2.0 and the game assets.
+
+- On Linux, run `./vault` from the extracted directory.
+- On Windows, launch `The Sunless Vault.cmd`. Keep `SDL2.dll` beside `micropython.exe`.
+
+See the [desktop guide](https://russhughes.github.io/s3lcd_sdl2/) for runtime requirements and controls.
 
 For a source checkout, build the [SDL2 interpreter](tutorial.md#unix-window) with both native modules. From the s3raycast root run the following command on Linux.
 

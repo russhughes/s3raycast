@@ -15,7 +15,16 @@ projects/
     s3raycast/      this project
 ```
 
-Use [MicroPython v1.29.0](https://github.com/micropython/micropython/tree/v1.29.0) and [s3lcd v0.11.0](https://github.com/russhughes/s3lcd/tree/v0.11.0). Prepare the MicroPython ESP32 port dependencies and activate ESP-IDF 5.5.1. The Xbox driver is needed only for the controller examples.
+Use [MicroPython v1.29.0](https://github.com/micropython/micropython/tree/v1.29.0) and [s3lcd v0.12.0](https://github.com/russhughes/s3lcd/tree/v0.12.0). The Xbox driver is needed only for the controller examples.
+
+From the `s3raycast` directory, clone any missing dependencies. Skip a clone command if you already have the matching checkout.
+
+```sh
+git clone --branch v1.29.0 --depth 1 https://github.com/micropython/micropython.git ../micropython
+git clone --branch v0.12.0 --depth 1 https://github.com/russhughes/s3lcd.git ../s3lcd
+```
+
+Activate ESP-IDF 5.5.1, then run `make -C ../micropython/ports/esp32 submodules`. Leave the ESP-IDF component manager enabled so the build can resolve TinyUSB and mDNS.
 
 In a shell on your computer, open the `s3raycast` directory and run **one** of the following builds. Both use `guition.cmake` to include the two native modules and omit optional s3lcd fonts and artwork. The board settings select the hardware. Use a fresh build directory when changing boards or frozen modules. These commands only build files on your computer.
 

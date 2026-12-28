@@ -20,7 +20,9 @@ Choose a [color window](#unix-window), a [text terminal](#on-a-computer) or an [
 
 ### Unix window
 
-Use a desktop session with a compiler, GNU Make, Python 3, pkg-config and SDL2 development headers (`libsdl2-dev` on Debian or Ubuntu). Start in the s3raycast root. You need sibling checkouts of MicroPython v1.29.0 and [s3lcd_sdl2 v0.2.0](https://github.com/russhughes/s3lcd_sdl2/tree/v0.2.0) with the writable RGB565 buffer and input methods.
+Use a desktop session with a compiler, GNU Make, Python 3, pkg-config and SDL2 development headers (`libsdl2-dev` on Debian or Ubuntu). Start in the s3raycast root. You need sibling checkouts of MicroPython v1.29.0 and [s3lcd_sdl2 v0.3.0](https://github.com/russhughes/s3lcd_sdl2/tree/v0.3.0) with the writable RGB565 buffer and input methods. The desktop repository is private. Anyone can use the [terminal build](#on-a-computer).
+
+If needed, clone MicroPython as shown in the terminal instructions and run `git clone --branch v0.3.0 --depth 1 https://github.com/russhughes/s3lcd_sdl2.git ../s3lcd_sdl2` from the project root.
 
 ```sh
 MP="$PWD/../micropython"
